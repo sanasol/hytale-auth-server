@@ -85,7 +85,11 @@ public class LoggingTransformer implements net.bytebuddy.agent.builder.AgentBuil
                 // Leave diagnostic records to the native formatter. It preserves
                 // severity, formatted arguments and the complete exception chain.
                 // Advice is inlined: keep this guard limited to java.* APIs.
-                if (record.getThrown() != null
+                // Raw records (HytaleLoggerBackend.rawLog, Level.ALL) carry singleplayer
+                // control signals (">> Singleplayer Ready <<", "-=|...") that the 0.8+
+                // client matches as the whole line; prefixing them hangs BootingServer.
+                if (record.getLevel() == java.util.logging.Level.ALL
+                        || record.getThrown() != null
                         || (record.getParameters() != null && record.getParameters().length > 0)
                         || record.getLevel().intValue() >= java.util.logging.Level.WARNING.intValue()) {
                     return;

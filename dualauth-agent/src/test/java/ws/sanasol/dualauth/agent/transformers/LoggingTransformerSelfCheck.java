@@ -41,6 +41,7 @@ public final class LoggingTransformerSelfCheck {
             infoCause.setThrown(new IllegalArgumentException("info cause"));
             preserved(transformed, infoCause);
             preserved(transformed, record(Level.SEVERE, "severity without exception"));
+            preserved(transformed, record(Level.ALL, ">> Singleplayer Ready <<"));
             String shortened = transformed.format(record(Level.INFO, "ordinary info"));
             if (!shortened.contains("World|default | ordinary info") || shortened.startsWith("INFO:"))
                 throw new AssertionError("Simple INFO no longer uses short format: " + shortened);
