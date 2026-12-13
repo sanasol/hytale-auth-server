@@ -81,7 +81,7 @@ public class JWTValidatorTransformer implements net.bytebuddy.agent.builder.Agen
                 // 1. Omni-Auth Check (only for non-official issuers)
                 com.nimbusds.jwt.JWTClaimsSet claims = EmbeddedJwkVerifier.verifyAndGetClaims(token);
                 if (claims != null) {
-                    return DualAuthHelper.createJWTClaimsWrapper(thiz.getClass().getClassLoader(), claims, methodName, methodDescriptor);
+                    return DualAuthHelper.adaptToReturnType(DualAuthHelper.createJWTClaimsWrapper(thiz.getClass().getClassLoader(), claims, methodName, methodDescriptor), methodDescriptor);
                 }
 
                 // 2. F2P / Trusted Check
@@ -105,7 +105,7 @@ public class JWTValidatorTransformer implements net.bytebuddy.agent.builder.Agen
                          // Proactively update expected issuer
                          DualAuthHelper.updateExpectedIssuer(thiz, issuer);
 
-                         Object wrapper = DualAuthHelper.verifyTrustedToken(thiz, token, methodName);
+                         Object wrapper = DualAuthHelper.adaptToReturnType(DualAuthHelper.verifyTrustedToken(thiz, token, methodName), methodDescriptor);
                          if (wrapper != null) {
                              System.out.println("[DualAuthAgent] Manual validation SUCCESS for issuer: " + issuer);
                              return wrapper;

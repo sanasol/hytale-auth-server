@@ -369,6 +369,27 @@ public class DualAuthHelper {
         return null;
     }
 
+    /**
+     * Hytale 0.8+ added validateAccessToken(...) returning the record
+     * JWTValidator$AccessTokenResult(JWTClaims claims, boolean certificateMismatch).
+     * Our bypass builds a JWTClaims; wrap it when the hooked method expects the record,
+     * otherwise the caller fails with ClassCastException and the handshake drops.
+     */
+    public static Object adaptToReturnType(Object wrapper, String descriptor) {
+        if (wrapper == null || descriptor == null || !descriptor.endsWith("$AccessTokenResult;")) return wrapper;
+        try {
+            String name = descriptor.substring(descriptor.lastIndexOf(")L") + 2, descriptor.length() - 1).replace('/', '.');
+            Class<?> result = Class.forName(name, false, wrapper.getClass().getClassLoader());
+            if (result.isInstance(wrapper)) return wrapper;
+            java.lang.reflect.Constructor<?> c = result.getDeclaredConstructor(wrapper.getClass(), boolean.class);
+            c.setAccessible(true);
+            return c.newInstance(wrapper, false);
+        } catch (Exception e) {
+            System.out.println("[DualAuthAgent] adaptToReturnType failed: " + e);
+            return null;
+        }
+    }
+
     public static Object createJWTClaimsWrapper(ClassLoader cl, com.nimbusds.jwt.JWTClaimsSet claims, String methodName,
             String descriptor) {
         try {
